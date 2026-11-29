@@ -124,14 +124,25 @@ function AppLayout() {
                     borderRadius: 2,
                     mb: 0.5,
                     color: "text.secondary",
+                    transition: "all 0.2s ease",
 
+                    // Active tab uses the same color as Get Started
                     "&.active": {
-                      bgcolor: "primary.light",
-                      color: "primary.dark",
+                      bgcolor: "primary.main",
+                      color: "common.white",
+                      boxShadow: "0 5px 14px rgba(49, 87, 213, 0.18)",
                     },
 
                     "&.active .MuiListItemIcon-root": {
-                      color: "primary.dark",
+                      color: "common.white",
+                    },
+
+                    "&:hover": {
+                      bgcolor: "action.hover",
+                    },
+
+                    "&.active:hover": {
+                      bgcolor: "primary.dark",
                     },
                   }}
                 >
