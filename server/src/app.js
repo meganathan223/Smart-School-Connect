@@ -54,23 +54,8 @@ app.use("/api", apiLimiter);
 // Register health API
 app.use("/api/health", healthRoutes);
 
-// Debug: check whether authentication requests reach this router
-app.use("/api/auth", (req, res, next) => {
-  console.log(`[DEBUG] Auth request: ${req.method} ${req.originalUrl}`);
-  next();
-});
-
-// Register authentication APIs
+// Authentication APIs
 app.use("/api/auth", authRoutes);
-
-// Debug: display registered authentication endpoints
-console.log(
-  "[DEBUG] Registered auth routes:",
-  authRoutes.stack.map((layer) => ({
-    path: layer.route?.path,
-    methods: layer.route ? Object.keys(layer.route.methods) : [],
-  })),
-);
 
 app.use("/api/homework", homeworkRoutes);
 app.use("/api/classes", schoolClassRoutes);
