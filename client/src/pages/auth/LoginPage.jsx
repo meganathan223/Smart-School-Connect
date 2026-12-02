@@ -8,32 +8,47 @@ import {
   Button,
   Stack,
   Alert,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
 } from "@mui/material";
 
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 
 import { Link, useNavigate } from "react-router-dom";
 
-import useAuth from "../../hooks/useAuth";
+import { useDispatch, useSelector } from "react-redux";
+
+import { loginUser } from "../../features/auth/authThunks";
+import { clearAuthError } from "../../features/auth/authSlice";
+
+import schoolIllustration from "../../assets/images/school-connect-hero.png";
 
 function LoginPage() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const { loginDemo } = useAuth();
+  // Get authentication state from Redux
+  const { loading, error } = useSelector((state) => state.auth);
 
-  // Default demo role
-  const [role, setRole] = useState("teacher");
+  // Login form state
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  function handleLogin(event) {
+  // Handle login
+  async function handleLogin(event) {
     event.preventDefault();
 
-    loginDemo(role);
+    dispatch(clearAuthError());
 
-    navigate("/dashboard");
+    try {
+      const result = await dispatch(loginUser({ email, password })).unwrap();
+
+      // Get the logged-in user's role
+      const role = result.data.user.role;
+
+      // Redirect to the existing dashboard route
+      navigate("/dashboard");
+    } catch (error) {
+      console.log("Login failed:", error.message);
+    }
   }
 
   return (
@@ -43,63 +58,151 @@ function LoginPage() {
         display: "grid",
         placeItems: "center",
         bgcolor: "background.default",
-        p: 2,
+        p: { xs: 2, sm: 3, md: 4 },
       }}
     >
       <Paper
         elevation={0}
         sx={{
           width: "100%",
-          maxWidth: 430,
-          p: { xs: 3, sm: 4 },
+          maxWidth: 1050,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: 4,
+          overflow: "hidden",
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            md: "1fr 1fr",
+          },
+          boxShadow: "0 12px 40px rgba(30, 50, 90, 0.06)",
         }}
       >
-        <Stack spacing={3}>
-          <Box sx={{ textAlign: "center" }}>
-            <SchoolOutlinedIcon color="primary" sx={{ fontSize: 48 }} />
+        {/* LEFT SECTION - LOGIN FORM */}
+        <Box
+          sx={{
+            p: { xs: 3, sm: 5, md: 6 },
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+          }}
+        >
+          <Stack spacing={3}>
+            {/* Logo and heading */}
+            <Box>
+              <SchoolOutlinedIcon
+                color="primary"
+                sx={{ fontSize: 42, mb: 1 }}
+              />
 
-            <Typography variant="h5" fontWeight={700}>
-              Welcome Back
-            </Typography>
+              <Typography variant="h4" fontWeight={700}>
+                Welcome Back
+              </Typography>
 
-            <Typography color="text.secondary">Smart School Connect</Typography>
-          </Box>
+              <Typography color="text.secondary" mt={1}>
+                Sign in to continue to Smart School Connect.
+              </Typography>
+            </Box>
 
-          <Box component="form" onSubmit={handleLogin}>
-            <Stack spacing={2}>
-              <TextField label="Email Address" type="email" fullWidth />
+            {/* Login form */}
+            <Box component="form" onSubmit={handleLogin}>
+              <Stack spacing={2.5}>
+                <TextField
+                  label="Email Address"
+                  type="email"
+                  fullWidth
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (error) dispatch(clearAuthError());
+                  }}
+                />
 
-              <TextField label="Password" type="password" fullWidth />
+                <TextField
+                  label="Password"
+                  type="password"
+                  fullWidth
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    if (error) dispatch(clearAuthError());
+                  }}
+                />
 
-              <FormControl fullWidth>
-                <InputLabel id="demo-role-label">Select Demo Role</InputLabel>
+                {/* Backend login error */}
+                {error && <Alert severity="error">{error}</Alert>}
 
-                <Select
-                  labelId="demo-role-label"
-                  value={role}
-                  label="Select Demo Role"
-                  onChange={(event) => setRole(event.target.value)}
+                <Button
+                  type="submit"
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                  disabled={loading}
+                  sx={{
+                    py: 1.4,
+                    fontWeight: 600,
+                    textTransform: "none",
+                    borderRadius: 2,
+                  }}
                 >
-                  <MenuItem value="admin">Admin</MenuItem>
-                  <MenuItem value="teacher">Teacher</MenuItem>
-                  <MenuItem value="student">Student</MenuItem>
-                  <MenuItem value="parent">Parent</MenuItem>
-                </Select>
-              </FormControl>
+                  {loading ? "Signing in..." : "Continue to Dashboard"}
+                </Button>
+              </Stack>
+            </Box>
 
-              <Button type="submit" variant="contained" size="large" fullWidth>
-                Continue to Dashboard
-              </Button>
-            </Stack>
-          </Box>
+            <Button
+              component={Link}
+              to="/"
+              color="inherit"
+              sx={{ alignSelf: "flex-start" }}
+            >
+              Back to Home
+            </Button>
+          </Stack>
+        </Box>
 
-          <Button component={Link} to="/" color="inherit">
-            Back to Home
-          </Button>
-        </Stack>
+        {/* RIGHT SECTION - ILLUSTRATION AND CAPTIONS */}
+        <Box
+          sx={{
+            bgcolor: "#EEF3FF",
+            p: { xs: 3, sm: 4, md: 5 },
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            gap: 2,
+            minHeight: { xs: 400, md: 560 },
+          }}
+        >
+          <SchoolOutlinedIcon color="primary" sx={{ fontSize: 80, mb: 1 }} />
+          <Typography variant="h5" fontWeight={700} color="primary.dark">
+            Your School Workspace
+          </Typography>
+
+          {/* Welcome page illustration */}
+          <Box
+            component="img"
+            src={schoolIllustration}
+            alt="School campus illustration with books and learning materials"
+            sx={{
+              width: "100%",
+              maxWidth: 390,
+              maxHeight: 320,
+              objectFit: "contain",
+              mixBlendMode: "multiply",
+              mt: 2,
+            }}
+          />
+
+          <Typography variant="body2" fontWeight={600} color="primary.main">
+            Connecting Classrooms. Empowering Learning.
+          </Typography>
+        </Box>
       </Paper>
     </Box>
   );

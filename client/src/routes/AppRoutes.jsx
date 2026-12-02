@@ -12,6 +12,11 @@ import RoleRoute from "./RoleRoute";
 import RoleDashboard from "../pages/dashboard/RoleDashboard";
 import ModulePage from "../pages/shared/ModulePage";
 
+import RoleHomeworkPage from "../pages/shared/RoleHomeworkPage";
+import TeacherSubmissionsPage from "../pages/teacher/submissions/TeacherSubmissionsPage";
+import ParentDashboard from "../pages/parent/ParentDashboard";
+import ChildProgressPage from "../pages/parent/ChildProgressPage";
+
 function AppRoutes() {
   return (
     <Routes>
@@ -48,30 +53,14 @@ function AppRoutes() {
             />
           </Route>
 
-          {/* Teacher and student pages */}
+          {/* Teacher and Student Homework */}
           <Route element={<RoleRoute allowedRoles={["teacher", "student"]} />}>
-            <Route
-              path="homework"
-              element={
-                <ModulePage
-                  title="Homework"
-                  description="Manage and view assigned homework."
-                />
-              }
-            />
+            <Route path="homework" element={<RoleHomeworkPage />} />
           </Route>
 
           {/* Teacher-only pages */}
           <Route element={<RoleRoute allowedRoles={["teacher"]} />}>
-            <Route
-              path="submissions"
-              element={
-                <ModulePage
-                  title="Submissions"
-                  description="Review student homework submissions."
-                />
-              }
-            />
+            <Route path="submissions" element={<TeacherSubmissionsPage />} />
           </Route>
 
           {/* Student-only pages */}
@@ -99,25 +88,9 @@ function AppRoutes() {
 
           {/* Parent-only pages */}
           <Route element={<RoleRoute allowedRoles={["parent"]} />}>
-            <Route
-              path="child-homework"
-              element={
-                <ModulePage
-                  title="Child's Homework"
-                  description="View homework assigned to your child."
-                />
-              }
-            />
+            <Route path="child-homework" element={<ParentDashboard />} />
 
-            <Route
-              path="child-progress"
-              element={
-                <ModulePage
-                  title="Child's Progress"
-                  description="Monitor your child's learning progress."
-                />
-              }
-            />
+            <Route path="child-progress" element={<ChildProgressPage />} />
           </Route>
 
           {/* Teacher and parent messaging */}

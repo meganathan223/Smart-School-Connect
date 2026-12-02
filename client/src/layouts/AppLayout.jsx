@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+
 import {
   Box,
   AppBar,
@@ -10,6 +13,7 @@ import {
   ListItemIcon,
   ListItemText,
   Stack,
+  Alert,
 } from "@mui/material";
 
 import SchoolIcon from "@mui/icons-material/School";
@@ -18,18 +22,35 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { navigationByRole } from "../config/navigation";
-import useAuth from "../hooks/useAuth";
+import { logoutUser } from "../features/auth/authThunks";
 
 function AppLayout() {
-  const { user, logout } = useAuth();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  // Get the logged-in user from Redux
+  const user = useSelector((state) => state.auth.user);
+
+  // Store logout error, if any
+  const [logoutError, setLogoutError] = useState("");
 
   // Get menu items for the current user's role
   const navigationItems = navigationByRole[user?.role] || [];
 
-  function handleLogout() {
-    logout();
-    navigate("/login", { replace: true });
+  // Handle logout using Redux thunk
+  async function handleLogout() {
+    setLogoutError("");
+
+    try {
+      await dispatch(logoutUser()).unwrap();
+
+      // Navigate to login after successful logout
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setLogoutError(
+        typeof error === "string" ? error : "Logout failed. Please try again.",
+      );
+    }
   }
 
   return (
@@ -126,7 +147,6 @@ function AppLayout() {
                     color: "text.secondary",
                     transition: "all 0.2s ease",
 
-                    // Active tab uses the same color as Get Started
                     "&.active": {
                       bgcolor: "primary.main",
                       color: "common.white",
@@ -159,6 +179,12 @@ function AppLayout() {
 
         {/* Selected child route appears here */}
         <Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
+          {logoutError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {logoutError}
+            </Alert>
+          )}
+
           <Outlet />
         </Box>
       </Box>

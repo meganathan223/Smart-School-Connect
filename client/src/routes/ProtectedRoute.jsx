@@ -1,15 +1,21 @@
+import { useSelector } from "react-redux";
 import { Navigate, Outlet } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
 
 function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+  // Get authentication details from Redux
+  const { isAuthenticated, initialized } = useSelector((state) => state.auth);
 
-  // Send unauthenticated users to login
+  // Wait until the initial authentication check finishes
+  if (!initialized) {
+    return <div>Checking ...</div>;
+  }
+
+  // If user is not logged in, redirect to login
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  // Allow authenticated users to continue
+  // If authenticated, show the requested page
   return <Outlet />;
 }
 

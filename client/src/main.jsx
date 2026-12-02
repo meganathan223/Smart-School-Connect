@@ -6,7 +6,8 @@ import { BrowserRouter } from "react-router-dom";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 
-import AuthProvider from "./context/AuthProvider";
+import { Provider } from "react-redux";
+import store from "./store/store";
 
 import App from "./App";
 import theme from "./theme";
@@ -17,11 +18,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       {/* Reset default browser styles */}
       <CssBaseline />
 
-      <BrowserRouter>
-        <AuthProvider>
+      <Provider store={store}>
+        <BrowserRouter>
           <App />
-        </AuthProvider>
-      </BrowserRouter>
+        </BrowserRouter>
+      </Provider>
     </ThemeProvider>
   </React.StrictMode>,
 );

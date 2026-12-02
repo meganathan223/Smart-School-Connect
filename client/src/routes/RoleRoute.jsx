@@ -1,14 +1,17 @@
+import { useSelector } from "react-redux";
 import { Navigate, Outlet } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
 
 function RoleRoute({ allowedRoles }) {
-  const { user } = useAuth();
+  // Get the logged-in user's information
+  const { user, initialized } = useSelector((state) => state.auth);
 
-  // Check if current user's role is permitted
-  const hasPermission = allowedRoles.includes(user?.role);
+  // Wait for authentication check
+  if (!initialized) {
+    return <div>Checking ...</div>;
+  }
 
-  if (!hasPermission) {
-    // Return the user to their own dashboard
+  // Check whether the user's role is allowed
+  if (!allowedRoles.includes(user?.role)) {
     return <Navigate to="/dashboard" replace />;
   }
 
